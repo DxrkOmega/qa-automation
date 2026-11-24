@@ -11,5 +11,6 @@ export function calcLoyaltyDiscount(
   }
   if (years < 1) return 0;
   if (years <= 3) return 5;
-  return 10;
+  if (years <= 5) return 10;
+  return 15;
 }
