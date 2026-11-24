@@ -48,3 +48,14 @@ describe('calcParkingFee: максимум за добу', () => {
     },
   );
 });
+
+describe('calcParkingFee: нічний тариф', () => {
+  // нічний тариф застосовується після обмеження добової плати: 200 / 2 = 100
+  it.each([
+    { minutes: 60, expected: 15 },
+    { minutes: 121, expected: 35 },
+    { minutes: 600, expected: 100 },
+  ])('нічний тариф: $minutes → $expected', ({ minutes, expected }) => {
+    expect(calcParkingFee(minutes, { night: true })).toBeCloseTo(expected, 2);
+  });
+});
