@@ -10,5 +10,6 @@ export function calcLoyaltyDiscount(
     throw new Error('INVALID_TENURE');
   }
   if (years < 1) return 0;
-  return 5;
+  if (years <= 3) return 5;
+  return 10;
 }
