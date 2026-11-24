@@ -9,5 +9,6 @@ export function calcLoyaltyDiscount(
   if (!Number.isFinite(years) || years < 0) {
     throw new Error('INVALID_TENURE');
   }
-  return 0;
+  if (years < 1) return 0;
+  return 5;
 }
