@@ -34,3 +34,14 @@ describe('calcLoyaltyDiscount: від 3 до 5 років', () => {
     expect(calcLoyaltyDiscount(years)).toBe(expected);
   });
 });
+
+describe('calcLoyaltyDiscount: понад 5 років', () => {
+  it.each([
+    { years: 5, expected: 10 },
+    { years: 5.01, expected: 15 },
+    { years: 10, expected: 15 },
+    { years: 40, expected: 15 },
+  ])('стаж $years → $expected %', ({ years, expected }) => {
+    expect(calcLoyaltyDiscount(years)).toBe(expected);
+  });
+});
