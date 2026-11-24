@@ -45,3 +45,22 @@ describe('calcLoyaltyDiscount: понад 5 років', () => {
     expect(calcLoyaltyDiscount(years)).toBe(expected);
   });
 });
+
+describe('calcLoyaltyDiscount: день народження', () => {
+  it.each([
+    { years: 0.5, isBirthday: true, expected: 0 },
+    { years: 1, isBirthday: true, expected: 10 },
+    { years: 4, isBirthday: true, expected: 20 },
+    { years: 6, isBirthday: true, expected: 30 },
+    { years: 6, isBirthday: false, expected: 15 },
+  ])(
+    'стаж $years, день народження: $isBirthday → $expected %',
+    ({ years, isBirthday, expected }) => {
+      expect(calcLoyaltyDiscount(years, { isBirthday })).toBe(expected);
+    },
+  );
+
+  it('без параметрів знижка не подвоюється', () => {
+    expect(calcLoyaltyDiscount(2)).toBe(5);
+  });
+});
