@@ -6,5 +6,8 @@ export function calcLoyaltyDiscount(
   years: number,
   options: LoyaltyOptions = {},
 ): number {
-  throw new Error('INVALID_TENURE');
+  if (!Number.isFinite(years) || years < 0) {
+    throw new Error('INVALID_TENURE');
+  }
+  return 0;
 }
