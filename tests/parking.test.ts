@@ -34,3 +34,17 @@ describe('calcParkingFee: наступні години', () => {
     expect(calcParkingFee(minutes)).toBe(expected);
   });
 });
+
+describe('calcParkingFee: максимум за добу', () => {
+  // 540 хв: 30 + 8 × 20 = 190; 600 хв: 30 + 9 × 20 = 210 → обмежено до 200
+  it.each([
+    { minutes: 540, expected: 190 },
+    { minutes: 600, expected: 200 },
+    { minutes: 1440, expected: 200 },
+  ])(
+    'обмеження добової плати: $minutes → $expected',
+    ({ minutes, expected }) => {
+      expect(calcParkingFee(minutes)).toBe(expected);
+    },
+  );
+});
