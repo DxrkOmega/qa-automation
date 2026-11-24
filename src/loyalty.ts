@@ -19,8 +19,9 @@ export function calcLoyaltyDiscount(
   if (!Number.isFinite(years) || years < 0) {
     throw new Error('INVALID_TENURE');
   }
-  if (years < NO_DISCOUNT_BELOW) return 0;
-  if (years <= FIRST_TIER_MAX) return FIRST_TIER_DISCOUNT;
-  if (years <= SECOND_TIER_MAX) return SECOND_TIER_DISCOUNT;
-  return THIRD_TIER_DISCOUNT;
+  let discount = THIRD_TIER_DISCOUNT;
+  if (years < NO_DISCOUNT_BELOW) discount = 0;
+  else if (years <= FIRST_TIER_MAX) discount = FIRST_TIER_DISCOUNT;
+  else if (years <= SECOND_TIER_MAX) discount = SECOND_TIER_DISCOUNT;
+  return options.isBirthday ? discount * 2 : discount;
 }
