@@ -22,3 +22,15 @@ describe('calcParkingFee: перша година', () => {
     expect(calcParkingFee(minutes)).toBe(expected);
   });
 });
+
+describe('calcParkingFee: наступні години', () => {
+  // 61 хв: 30 + 1 × 20 = 50; 121 хв: 30 + 2 × 20 = 70
+  it.each([
+    { minutes: 61, expected: 50 },
+    { minutes: 120, expected: 50 },
+    { minutes: 121, expected: 70 },
+    { minutes: 180, expected: 70 },
+  ])('тривалість $minutes → $expected', ({ minutes, expected }) => {
+    expect(calcParkingFee(minutes)).toBe(expected);
+  });
+});
