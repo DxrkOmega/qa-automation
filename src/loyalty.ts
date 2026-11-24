@@ -12,16 +12,26 @@ const FIRST_TIER_DISCOUNT = 5;
 const SECOND_TIER_DISCOUNT = 10;
 const THIRD_TIER_DISCOUNT = 15;
 
+const BIRTHDAY_MULTIPLIER = 2;
+
+function assertValidTenure(years: number): void {
+  if (!Number.isFinite(years) || years < 0) {
+    throw new Error('INVALID_TENURE');
+  }
+}
+
+export function calcBaseDiscount(years: number): number {
+  if (years < NO_DISCOUNT_BELOW) return 0;
+  if (years <= FIRST_TIER_MAX) return FIRST_TIER_DISCOUNT;
+  if (years <= SECOND_TIER_MAX) return SECOND_TIER_DISCOUNT;
+  return THIRD_TIER_DISCOUNT;
+}
+
 export function calcLoyaltyDiscount(
   years: number,
   options: LoyaltyOptions = {},
 ): number {
-  if (!Number.isFinite(years) || years < 0) {
-    throw new Error('INVALID_TENURE');
-  }
-  let discount = THIRD_TIER_DISCOUNT;
-  if (years < NO_DISCOUNT_BELOW) discount = 0;
-  else if (years <= FIRST_TIER_MAX) discount = FIRST_TIER_DISCOUNT;
-  else if (years <= SECOND_TIER_MAX) discount = SECOND_TIER_DISCOUNT;
-  return options.isBirthday ? discount * 2 : discount;
+  assertValidTenure(years);
+  const base = calcBaseDiscount(years);
+  return options.isBirthday ? base * BIRTHDAY_MULTIPLIER : base;
 }
