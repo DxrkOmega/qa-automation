@@ -12,3 +12,13 @@ describe('calcParkingFee: безкоштовні 15 хвилин', () => {
     expect(calcParkingFee(minutes)).toBe(0);
   });
 });
+
+describe('calcParkingFee: перша година', () => {
+  it.each([
+    { minutes: 15, expected: 0 },
+    { minutes: 16, expected: 30 },
+    { minutes: 60, expected: 30 },
+  ])('тривалість $minutes → $expected', ({ minutes, expected }) => {
+    expect(calcParkingFee(minutes)).toBe(expected);
+  });
+});
