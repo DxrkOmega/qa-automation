@@ -6,3 +6,9 @@ describe('calcParkingFee: некоректна тривалість', () => {
     expect(() => calcParkingFee(minutes)).toThrow('INVALID_DURATION');
   });
 });
+
+describe('calcParkingFee: безкоштовні 15 хвилин', () => {
+  it.each([0, 1, 15])('перші 15 хвилин безкоштовні: %i', (minutes) => {
+    expect(calcParkingFee(minutes)).toBe(0);
+  });
+});
