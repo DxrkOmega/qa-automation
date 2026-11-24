@@ -59,3 +59,13 @@ describe('calcParkingFee: нічний тариф', () => {
     expect(calcParkingFee(minutes, { night: true })).toBeCloseTo(expected, 2);
   });
 });
+
+describe('calcParkingFee: вихідний день', () => {
+  // 200 × 0.8 = 160; 200 / 2 × 0.8 = 80
+  it.each([
+    { minutes: 600, opts: { weekend: true }, expected: 160 },
+    { minutes: 600, opts: { night: true, weekend: true }, expected: 80 },
+  ])('вихідний: $minutes $opts → $expected', ({ minutes, opts, expected }) => {
+    expect(calcParkingFee(minutes, opts)).toBeCloseTo(expected, 2);
+  });
+});
