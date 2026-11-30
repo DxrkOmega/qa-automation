@@ -1,0 +1,54 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { OrderService } from '../src/order-service';
+import type {
+  RateProvider,
+  OrderRepository,
+  Notifier,
+} from '../src/order-service';
+
+describe('OrderService — заглушки й шпигуни', () => {
+  let rates: RateProvider;
+  let repo: OrderRepository;
+  let notifier: Notifier;
+  let service: OrderService;
+
+  beforeEach(() => {
+    rates = { getRate: vi.fn().mockResolvedValue(41) }; // заглушка
+    repo = {
+      save: vi.fn().mockResolvedValue(undefined), // шпигун
+      findById: vi.fn(),
+    };
+    notifier = { send: vi.fn().mockResolvedValue(undefined) }; // шпигун
+    service = new OrderService(rates, repo, notifier);
+  });
+
+  it('конвертує суму за отриманим курсом', async () => {
+    const record = await service.placeOrder({
+      id: 'A-1',
+      amountUsd: 100,
+      email: 'u@e.com',
+    });
+    expect(record.amountUah).toBeCloseTo(4100, 2);
+  });
+
+  it('надсилає сповіщення з сумою в гривнях', async () => {
+    await service.placeOrder({
+      id: 'A-2',
+      amountUsd: 10,
+      email: 'client@e.com',
+    });
+    expect(notifier.send).toHaveBeenCalledTimes(1);
+    expect(notifier.send).toHaveBeenCalledWith(
+      'client@e.com',
+      expect.stringContaining('410'),
+    );
+  });
+
+  it('не звертається до залежностей за некоректної суми', async () => {
+    await expect(
+      service.placeOrder({ id: 'A-3', amountUsd: 0, email: 'u@e.com' }),
+    ).rejects.toThrow('INVALID_AMOUNT');
+    expect(rates.getRate).not.toHaveBeenCalled();
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+});
