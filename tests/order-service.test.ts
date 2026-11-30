@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrderService } from '../src/order-service';
+import { InMemoryOrderRepository } from './fakes/in-memory-repository';
 import type {
   RateProvider,
   OrderRepository,
@@ -50,5 +51,16 @@ describe('OrderService — заглушки й шпигуни', () => {
     ).rejects.toThrow('INVALID_AMOUNT');
     expect(rates.getRate).not.toHaveBeenCalled();
     expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it('збережене замовлення можна прочитати зі сховища', async () => {
+    const repo = new InMemoryOrderRepository();
+    const service = new OrderService(rates, repo, notifier);
+
+    await service.placeOrder({ id: 'A-4', amountUsd: 50, email: 'u@e.com' });
+
+    const saved = await repo.findById('A-4');
+    expect(saved?.amountUah).toBeCloseTo(2050, 2);
+    expect(repo.size).toBe(1);
   });
 });
