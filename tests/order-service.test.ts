@@ -63,4 +63,17 @@ describe('OrderService — заглушки й шпигуни', () => {
     expect(saved?.amountUah).toBeCloseTo(2050, 2);
     expect(repo.size).toBe(1);
   });
+
+  it('не зберігає замовлення й не надсилає листа, якщо курс недоступний', async () => {
+    const repo = new InMemoryOrderRepository();
+    rates.getRate = vi.fn().mockRejectedValue(new Error('RATE_UNAVAILABLE'));
+    const service = new OrderService(rates, repo, notifier);
+
+    await expect(
+      service.placeOrder({ id: 'A-5', amountUsd: 100, email: 'u@e.com' }),
+    ).rejects.toThrow('RATE_UNAVAILABLE');
+
+    expect(repo.size).toBe(0);
+    expect(notifier.send).not.toHaveBeenCalled();
+  });
 });
